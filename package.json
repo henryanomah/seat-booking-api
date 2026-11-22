@@ -7,13 +7,17 @@
   "main": "index.js",
   "scripts": {
     "dev": "infisical run --env=dev -- tsx watch src/index.ts",
+    "db:generate": "infisical run --env=dev -- drizzle-kit generate",
+    "db:migrate": "infisical run --env=dev -- drizzle-kit migrate",
+    "db:push": "infisical run --env=dev -- drizzle-kit push",
+    "db:studio": "infisical run --env=dev -- drizzle-kit studio",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.1",
     "cors": "^2.8.6",
-    "drizzle-orm": "^0.45.4",
-    "drizzle-zod": "^0.8.3",
+    "drizzle-orm": "^1.0.0-rc.6",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
     "morgan": "^1.12.1",
@@ -26,6 +30,7 @@
     "@types/express": "^5.0.6",
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.6",
+    "drizzle-kit": "^1.0.0-rc.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

@@ -3,3 +3,5 @@ project_brief.md
 reviewer.md 
 .env
 .env.local
+
+dist
