@@ -3,12 +3,18 @@ import cors from "cors";
 import morgan from "morgan";
 import helmet from "helmet";
 import { env } from "./config/env.ts";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./auth.ts";
+import { errorHandler } from "./middleware/errorHandler.ts";
 
 const app = express();
 
 app.use(helmet());
 app.use(cors());
 app.use(morgan("dev"));
+
+app.all("/api/auth/*splat", toNodeHandler(auth));
+
 app.use(express.json());
 
 app.get("/health", (req, res) => {
@@ -20,4 +26,5 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.use(errorHandler);
 export { app };
