@@ -6,6 +6,8 @@ import { env } from "./config/env.ts";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./auth.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
+import { roomRouter } from "./routes/room.routes.ts";
+import { userRouter } from "./routes/user.routes.ts";
 
 const app = express();
 
@@ -25,6 +27,9 @@ app.get("/health", (req, res) => {
     environment: env.NODE_ENV,
   });
 });
+
+app.use("/api/users", userRouter);
+app.use("/api/rooms", roomRouter);
 
 app.use(errorHandler);
 export { app };
