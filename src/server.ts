@@ -8,6 +8,7 @@ import { auth } from "./auth.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
 import { roomRouter } from "./routes/room.routes.ts";
 import { userRouter } from "./routes/user.routes.ts";
+import { reservationRouter } from "./routes/reservation.routes.ts";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.get("/health", (req, res) => {
 
 app.use("/api/users", userRouter);
 app.use("/api/rooms", roomRouter);
+app.use("/api/reservations", reservationRouter);
 
 app.use(errorHandler);
 export { app };
