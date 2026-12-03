@@ -2,7 +2,10 @@ import { Router } from "express";
 import { requireAuth, requireRole } from "../middleware/auth.middleware.ts";
 import {
   createRoom,
+  createRoomClosure,
+  deleteRoomClosure,
   getRoomAvailability,
+  getRoomClosures,
   getRooms,
   updateRoom,
 } from "../controllers/room.controller.ts";
@@ -50,6 +53,17 @@ const availabilityQuerySchema = z
     message: "start must be before end",
     path: ["end"],
   });
+
+const createClosureSchema = z
+  .object({
+    startTime: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
+    endTime: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
+    reason: z.string().trim().min(1, "Reason is required"),
+  })
+  .refine((data) => data.startTime < data.endTime, {
+    message: "startTime must be before endTime",
+    path: ["endTime"],
+  });
 roomRouter.get("/", getRooms);
 
 roomRouter.post(
@@ -74,4 +88,32 @@ roomRouter.get(
   validateParams(z.object({ id: z.uuid("Invalid room ID") })),
   validateQuery(availabilityQuerySchema),
   getRoomAvailability,
+);
+
+roomRouter.get(
+  "/:id/closures",
+  validateParams(z.object({ id: z.uuid("Invalid room ID") })),
+  getRoomClosures,
+);
+
+roomRouter.post(
+  "/:id/closures",
+  requireAuth,
+  requireRole("staff"),
+  validateParams(z.object({ id: z.uuid("Invalid room ID") })),
+  validateBody(createClosureSchema),
+  createRoomClosure,
+);
+
+roomRouter.delete(
+  "/:id/closures/:closureId",
+  requireAuth,
+  requireRole("staff"),
+  validateParams(
+    z.object({
+      id: z.uuid("Invalid room ID"),
+      closureId: z.uuid("Invalid closure ID"),
+    }),
+  ),
+  deleteRoomClosure,
 );

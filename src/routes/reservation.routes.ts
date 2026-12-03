@@ -1,8 +1,18 @@
 import { Router } from "express";
 import { z } from "zod";
-import { reserveSeat } from "../controllers/reservation.controller.ts";
-import { requireAuth } from "../middleware/auth.middleware.ts";
-import { validateBody } from "../middleware/validation.ts";
+import {
+  cancelReservation,
+  checkoutReservation,
+  getAllReservations,
+  getMyReservations,
+  reserveSeat,
+} from "../controllers/reservation.controller.ts";
+import { requireAuth, requireRole } from "../middleware/auth.middleware.ts";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../middleware/validation.ts";
 
 export const reservationRouter = Router();
 
@@ -86,7 +96,8 @@ const createReservationSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["endTime"],
-        message: "Reservation must start and end on the same day (America/Chicago)",
+        message:
+          "Reservation must start and end on the same day (America/Chicago)",
       });
     }
 
@@ -97,14 +108,45 @@ const createReservationSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["startTime"],
-        message: "Reservations must be within library hours (8:00 AM - 10:00 PM America/Chicago)",
+        message:
+          "Reservations must be within library hours (8:00 AM - 10:00 PM America/Chicago)",
       });
     }
   });
+
+const listReservationsQuerySchema = z.object({
+  roomId: z.uuid("Invalid room ID").optional(),
+  userId: z.string().min(1).optional(),
+  status: z.enum(["confirmed", "cancelled", "completed"]).optional(),
+});
 
 reservationRouter.post(
   "/",
   requireAuth,
   validateBody(createReservationSchema),
   reserveSeat,
+);
+
+reservationRouter.get("/me", requireAuth, getMyReservations);
+
+reservationRouter.delete(
+  "/:id",
+  requireAuth,
+  validateParams(z.object({ id: z.uuid("Invalid reservation ID") })),
+  cancelReservation,
+);
+
+reservationRouter.post(
+  "/:id/checkout",
+  requireAuth,
+  validateParams(z.object({ id: z.uuid("Invalid reservation ID") })),
+  checkoutReservation,
+);
+
+reservationRouter.get(
+  "/",
+  requireAuth,
+  requireRole("staff"),
+  validateQuery(listReservationsQuerySchema),
+  getAllReservations,
 );
