@@ -5,6 +5,7 @@
   "author": "henry anomah",
   "type": "module",
   "main": "index.js",
+  "engines": {"node": ">=24"},
   "scripts": {
     "start": "node src/index.ts",
     "dev": "infisical run --env=dev -- tsx watch src/index.ts",
