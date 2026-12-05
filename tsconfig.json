@@ -4,10 +4,11 @@
     "@tsconfig/node-ts/tsconfig.json"
   ],
   "compilerOptions": {
-    "rootDir": "./src",
+    "rootDir": ".",
     "outDir": "./dist",
     "verbatimModuleSyntax": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "types": ["node", "vitest/globals"]
   },
-  "include": ["src/**/*", "src/auth.ts"]
+  "include": ["src/**/*", "tests/**/*", "vitest.config.ts"]
 }
