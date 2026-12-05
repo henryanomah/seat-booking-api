@@ -20,6 +20,10 @@ jobs:
 
             - run: npm ci
             - run: npm run typecheck
+            - run: npx drizzle-kit push --force
+              env:
+                  DB_URL: ${{ secrets.TEST_DB_URL }}
+                  BETTER_AUTH_URL: http://localhost:3000
             - run: npx vitest run
               env:
                   TEST_DB_URL: ${{ secrets.TEST_DB_URL }}
